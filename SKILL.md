@@ -1,10 +1,10 @@
 ---
 name: android-ui-automation-agent
-description: Build, run, test, and debug ultra-fast, low-cost Android UI automation using an on-device AccessibilityService, UI Automator, persistent TCP NDJSON bridge, single-pass indexed UI tree serialization, batch action pipelining, accessibility assertions, and zero-credit replayable playbooks. Use whenever the user asks to automate Android apps, serialize screen layouts/buttons to compact JSON, optimize automation speed/latency/system design, execute CLICK/SET_TEXT/SCROLL/SWIPE/BACK/WAIT_FOR or BATCH commands, run accessibility audits (missing labels, <48dp touch targets, disabled-but-clickable, duplicate labels), or turn repeated screenshot-based tasks into fast, zero-credit deterministic playbooks.
+description: Build, run, test, and debug ultra-fast, low-cost Android UI automation using an on-device AccessibilityService, UI Automator, persistent TCP NDJSON bridge, single-pass indexed UI tree serialization, batch action pipelining, accessibility assertions, fast incremental build/test workflows, and zero-credit replayable playbooks. Use whenever the user asks to automate Android apps, serialize screen layouts/buttons to compact JSON, optimize automation speed/latency/system design, speed up Android/Gradle builds and tests, execute CLICK/SET_TEXT/SCROLL/SWIPE/BACK/WAIT_FOR or BATCH commands, run accessibility audits (missing labels, <48dp touch targets, disabled-but-clickable, duplicate labels), or turn repeated screenshot-based tasks into fast, zero-credit deterministic playbooks.
 ---
 # Android UI Automation Agent
 
-An engineering and execution workflow for ultra-fast, low-cost Android UI automation, testing, and debugging. It combines an on-device `AccessibilityService` with UI Automator, a persistent NDJSON socket bridge, single-pass indexed tree caching, pipelined batch execution, and zero-credit replayable playbooks.
+An engineering and execution workflow for ultra-fast, low-cost Android UI automation, testing, and debugging. It combines an on-device `AccessibilityService` with UI Automator, a persistent NDJSON socket bridge, single-pass indexed tree caching, pipelined batch execution, incremental build/test discipline, and zero-credit replayable playbooks.
 
 ## When to Use
 
@@ -12,6 +12,7 @@ An engineering and execution workflow for ultra-fast, low-cost Android UI automa
 - Serializing Android screen layouts, buttons, text fields, and bounds into compact JSON without per-step screenshots.
 - Executing single (`CLICK`, `SET_TEXT`, `SCROLL`, `SWIPE`, `BACK`, `WAIT_FOR`) or pipelined (`BATCH`) JSON commands at sub-100ms latency.
 - Running inline accessibility assertions and logging defect snapshots with hierarchy context.
+- Speeding up Android/Gradle compiles, incremental installs, and layered unit-to-E2E testing loops.
 - Converting repeated screenshot-based tasks into cached, deterministic zero-credit playbooks.
 
 ## Core Cost & Speed Ladder
@@ -74,13 +75,13 @@ Flag defects automatically during the single DFS pass (0 LLM credits):
 - `A11Y_DISABLED_CLICKABLE` (`MEDIUM`): `enabled == false` while `clickable == true`.
 - `A11Y_DUPLICATE_LABEL` (`LOW`): Multiple visible interactive nodes share identical `(className, label)`.
 
-### 5. Agent Loop, Verification & Playbook Compilation
+### 5. Agent Loop, Verification & Fast Iteration
 
 1. **Observe**: Read L1 cached/indexed compact JSON tree (skip screenshot unless Tier 2 applies).
 2. **Plan**: Replay matching playbook as a `BATCH` frame first; invoke LLM only for unmapped flows or circuit-breaker recovery.
-3. **Act**: Execute single command or pipelined batch over persistent TCP NDJSON.
+3. **Act**: Execute single command or pipelined batch over persistent TCP NDJSON (`haltOnFail: true`).
 4. **Wait on Event**: Release on debounced `AccessibilityEvent` latch instead of fixed sleeps.
-5. **Verify**: Check `postCondition` and record any inline A11y defects.
+5. **Verify**: Check `postCondition`, record inline A11y defects, and follow the layered test pyramid in `references/fast-build-and-test.md` (unit tests first, targeted module builds + `--fastdeploy`, full E2E last).
 6. **Compile Playbook**: Save verified sequences with resilient selector chains (`resourceId` -> `contentDescription` -> `text` -> normalized `relBounds`).
 
 ## Gotchas
@@ -88,12 +89,14 @@ Flag defects automatically during the single DFS pass (0 LLM credits):
 - **Stale `AccessibilityNodeInfo` references**: Never reuse cached `nodeId` handles across window transitions. Always resolve against the latest indexed snapshot via selector chains.
 - **Unlabeled icon buttons**: Use a one-time screenshot to identify, then store normalized `relBounds` (`[cx/w, cy/h]`) so future runs never need vision.
 - **Fixed sleeps kill throughput**: Always use the debounced event-driven idle gate with a hard `timeoutMs` cap.
+- **Unnecessary clean builds**: Never run `./gradlew clean` or full-repo E2E suites during tight edit-test loops; use targeted module builds, caching, and `--fastdeploy`.
 - **Batching past volatile screens**: Split `BATCH` frames before unpredictable dialogs, OTP prompts, or network-dependent payment confirmations.
 - **Self-healing safety**: Update a playbook's selector chain only after the recovery step's `postCondition` passes.
 
 ## Bundled Resources
 
 - `references/system-design-architecture.md`: Full Mermaid diagram, latency budget table, NDJSON wire protocol, bitmask encoding, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
+- `references/fast-build-and-test.md`: Android/Gradle fast build flags, incremental `--fastdeploy` install, layered test pyramid, fail-fast/parallel commands across languages, and watch mode.
 - `references/architecture-and-setup.md`: Kotlin `AgentAccessibilityService`, XML config, manifest, ADB commands, and UI Automator harness.
 - `references/ui-tree-and-caching.md`: Compact JSON schema, Kotlin single-pass serializer, `screenSignature` hashing, and delta diffs.
 - `references/actions-and-assertions.md`: Command schemas, Kotlin action executor, inline accessibility assertions, and defect snapshot format.

@@ -17,8 +17,9 @@ Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal
 
 ## Repository Contents
 
-- `SKILL.md` - Main agent skill instructions, escalation ladder, and high-speed system-design rules.
+- `SKILL.md` - Main agent skill instructions, escalation ladder, high-speed system-design rules, and fast iteration loop.
 - `references/system-design-architecture.md` - Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
+- `references/fast-build-and-test.md` - Android/Gradle fast build flags, incremental `--fastdeploy` install, layered test pyramid, fail-fast/parallel commands across languages, and watch mode.
 - `references/architecture-and-setup.md` - Kotlin `AgentAccessibilityService`, manifest/XML config, ADB setup, and UI Automator harness.
 - `references/ui-tree-and-caching.md` - Compact JSON schema, pruning rules, Kotlin tree serializer, `screenSignature` hashing, and delta diffs.
 - `references/actions-and-assertions.md` - Action command schema, Kotlin executor, accessibility assertions, and defect snapshot format.
