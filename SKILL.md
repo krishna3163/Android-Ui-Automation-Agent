@@ -1,31 +1,32 @@
 ---
 name: android-ui-automation-agent
-description: Build, run, test, and debug ultra-fast, low-cost Android UI automation using an on-device AccessibilityService, UI Automator, persistent TCP NDJSON bridge, single-pass indexed UI tree serialization, batch action pipelining, accessibility assertions, fast incremental build/test workflows, and zero-credit replayable playbooks. Use whenever the user asks to automate Android apps, serialize screen layouts/buttons to compact JSON, optimize automation speed/latency/system design, speed up Android/Gradle builds and tests, execute CLICK/SET_TEXT/SCROLL/SWIPE/BACK/WAIT_FOR or BATCH commands, run accessibility audits (missing labels, <48dp touch targets, disabled-but-clickable, duplicate labels), or turn repeated screenshot-based tasks into fast, zero-credit deterministic playbooks.
+description: Build, run, test, and debug ultra-fast, low-cost Android UI automation using an on-device AccessibilityService, UI Automator, persistent TCP NDJSON bridge, single-pass indexed UI tree serialization, batch action pipelining, real Android OS backend verification (DeviceDiagnosticsEngine), 5-layer bug detection, smart Git-diff build selection, accessibility assertions, fast incremental build/test workflows, and zero-credit replayable playbooks. Use whenever the user asks to automate Android apps, serialize screen layouts/buttons to compact JSON, optimize automation speed/latency/system design, verify real OS backend state, speed up Android/Gradle builds and tests, execute CLICK/SET_TEXT/SCROLL/SWIPE/BACK/WAIT_FOR or BATCH commands, run accessibility or security audits, or turn repeated screenshot-based tasks into fast, zero-credit deterministic playbooks.
 ---
 # Android UI Automation Agent
 
-An engineering and execution workflow for ultra-fast, low-cost Android UI automation, testing, and debugging. It combines an on-device `AccessibilityService` with UI Automator, a persistent NDJSON socket bridge, single-pass indexed tree caching, pipelined batch execution, incremental build/test discipline, and zero-credit replayable playbooks.
+An engineering and execution workflow for ultra-fast, low-cost Android UI automation, real OS backend verification, testing, and debugging. It combines an on-device `AccessibilityService` with UI Automator, a persistent NDJSON socket bridge, single-pass indexed tree caching, pipelined batch execution, smart Git-diff build/test selection, and zero-credit replayable playbooks.
 
 ## When to Use
 
 - Building or optimizing an on-device `AccessibilityService` + UI Automator harness with ADB.
 - Serializing Android screen layouts, buttons, text fields, and bounds into compact JSON without per-step screenshots.
 - Executing single (`CLICK`, `SET_TEXT`, `SCROLL`, `SWIPE`, `BACK`, `WAIT_FOR`) or pipelined (`BATCH`) JSON commands at sub-100ms latency.
-- Running inline accessibility assertions and logging defect snapshots with hierarchy context.
-- Speeding up Android/Gradle compiles, incremental installs, and layered unit-to-E2E testing loops.
+- Verifying actual Android OS backend state (`dumpsys`, `settings`, `DeviceDataProvider<T>`) instead of trusting UI toggles or `exitCode == 0`.
+- Running inline accessibility assertions, 5-layer bug detection, and standardized `diagnostics/` reports.
+- Speeding up Android/Gradle compiles (including low-RAM 1-2 worker presets), incremental `--fastdeploy` installs, and smart Git-diff testing.
 - Converting repeated screenshot-based tasks into cached, deterministic zero-credit playbooks.
 
 ## Core Cost & Speed Ladder
-
-Follow the **Tree-First, Playbook-First Escalation Ladder**:
 
 1. **Tier 0 - Pipelined Playbook Replay (0 LLM credits, 0 screenshots, 1 IPC round-trip):** Pack consecutive deterministic steps into a single `BATCH` frame over a persistent TCP NDJSON socket using saved selector chains (`resourceId` -> `contentDescription` -> `text` -> relative `bounds`).
 2. **Tier 1 - Compact JSON Diff (minimal text tokens):** On a new or changed screen, send only visible, pruned nodes using short wire keys (`i`, `r`, `t`, `d`, `c`, `b`, bitmask `f`) or just `{added, removed, changed}` deltas.
 3. **Tier 2 - Targeted Vision Fallback (last resort):** Capture a screenshot ONLY when the UI tree is opaque (`Canvas`, OpenGL/Unity, unlabeled custom icons, broken WebViews) or after a Tier 0/1 selector misses twice. Cache the anchor back into the playbook immediately so future runs stay at Tier 0.
 
-## High-Speed System Design Principles
+## Golden Rule for Backend Verification
 
-Apply all five optimizations by default (full architecture and latency budget in `references/system-design-architecture.md`):
+**Command execution success (`exitCode == 0`) != feature success.** Always re-read actual Android OS state via `DeviceDiagnosticsEngine` / `DeviceDataProvider<T>` (or read-only `adb shell dumpsys` / `settings`) and compare `expected` vs `actual`. Keep missing or unreadable values `null` (unknown), never fake `0` or `true`. See `references/device-backend-verification.md`.
+
+## High-Speed System Design Principles
 
 - **Persistent NDJSON Socket (`TCP_NODELAY`)**: Replace per-command `adb shell` spawns (~150-300ms each) with one long-lived socket via `adb forward tcp:8765 tcp:8765` (< 8ms round-trip).
 - **Event-Driven Idle Gate**: Replace `sleep()` polling with a debounced `AccessibilityEvent` listener + `CountDownLatch` (`80-150ms` quiet window for native UI, `250-400ms` for WebViews).
@@ -35,71 +36,21 @@ Apply all five optimizations by default (full architecture and latency budget in
 
 ## Workflow
 
-### 1. Architecture & Setup
-
-Combine the on-device `AccessibilityService` (live tree, `performAction`, `dispatchGesture`, reactive event bus) with UI Automator (cold app launches, cross-app transitions, permission dialogs, XML dump fallback).
-
-```bash
-adb shell settings put secure enabled_accessibility_services <pkg>/<pkg>.AgentAccessibilityService
-adb shell settings put secure accessibility_enabled 1
-adb forward tcp:8765 tcp:8765
-```
-
-See `references/architecture-and-setup.md` for full Kotlin service, manifest, XML config, and UI Automator code.
-
-### 2. Serialize UI Tree to Compact JSON
-
-Walk `rootInActiveWindow` once, pruning invisible, zero-area, off-screen, and non-semantic wrapper nodes. Compute `screenSignature` (12-char SHA-256 of `package` + sorted `resourceId`/interactive class tokens) and emit delta diffs when staying on the same screen.
-
-See `references/ui-tree-and-caching.md` for the Kotlin serializer, schema, and caching rules.
-
-### 3. Execute Actions & Batch Pipelines
-
-Route each command to the fastest primitive:
-
-- `CLICK`: Prefer `ACTION_CLICK` on node or clickable ancestor; fall back to `dispatchGesture` tap at bounds center.
-- `SET_TEXT`: Focus and run `ACTION_SET_TEXT` with `ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE`.
-- `SCROLL` / `SWIPE`: Prefer `ACTION_SCROLL_FORWARD`/`BACKWARD`, else `GestureDescription` stroke path.
-- `BACK` / `HOME`: Use `performGlobalAction(GLOBAL_ACTION_BACK)` or `UiDevice.pressBack()`.
-- `WAIT_FOR`: Wait on event-driven idle latch until selector appears or timeout expires.
-- `BATCH`: Execute multiple verified steps in one IPC round-trip, halting immediately on the first missed selector or failed `postCondition` and returning the compact diff.
-
-See `references/actions-and-assertions.md` for full schemas and Kotlin executor.
-
-### 4. Run Inline Accessibility Assertions
-
-Flag defects automatically during the single DFS pass (0 LLM credits):
-
-- `A11Y_MISSING_LABEL` (`HIGH`): Interactive node lacks both `text` and `contentDescription`.
-- `A11Y_TOUCH_TARGET_SMALL` (`MEDIUM`): Width or height `< ceil(48 * densityDpi / 160)` px.
-- `A11Y_DISABLED_CLICKABLE` (`MEDIUM`): `enabled == false` while `clickable == true`.
-- `A11Y_DUPLICATE_LABEL` (`LOW`): Multiple visible interactive nodes share identical `(className, label)`.
-
-### 5. Agent Loop, Verification & Fast Iteration
-
-1. **Observe**: Read L1 cached/indexed compact JSON tree (skip screenshot unless Tier 2 applies).
-2. **Plan**: Replay matching playbook as a `BATCH` frame first; invoke LLM only for unmapped flows or circuit-breaker recovery.
-3. **Act**: Execute single command or pipelined batch over persistent TCP NDJSON (`haltOnFail: true`).
-4. **Wait on Event**: Release on debounced `AccessibilityEvent` latch instead of fixed sleeps.
-5. **Verify**: Check `postCondition`, record inline A11y defects, and follow the layered test pyramid in `references/fast-build-and-test.md` (unit tests first, targeted module builds + `--fastdeploy`, full E2E last).
-6. **Compile Playbook**: Save verified sequences with resilient selector chains (`resourceId` -> `contentDescription` -> `text` -> normalized `relBounds`).
-
-## Gotchas
-
-- **Stale `AccessibilityNodeInfo` references**: Never reuse cached `nodeId` handles across window transitions. Always resolve against the latest indexed snapshot via selector chains.
-- **Unlabeled icon buttons**: Use a one-time screenshot to identify, then store normalized `relBounds` (`[cx/w, cy/h]`) so future runs never need vision.
-- **Fixed sleeps kill throughput**: Always use the debounced event-driven idle gate with a hard `timeoutMs` cap.
-- **Unnecessary clean builds**: Never run `./gradlew clean` or full-repo E2E suites during tight edit-test loops; use targeted module builds, caching, and `--fastdeploy`.
-- **Batching past volatile screens**: Split `BATCH` frames before unpredictable dialogs, OTP prompts, or network-dependent payment confirmations.
-- **Self-healing safety**: Update a playbook's selector chain only after the recovery step's `postCondition` passes.
+1. **Architecture & Setup**: Combine `AccessibilityService` with UI Automator and forward `tcp:8765` over ADB (`references/architecture-and-setup.md`).
+2. **Serialize UI Tree to Compact JSON**: Walk `rootInActiveWindow` once, prune wrappers, hash `screenSignature`, and diff deltas (`references/ui-tree-and-caching.md`).
+3. **Execute Actions & Batch Pipelines**: Route `CLICK`, `SET_TEXT`, `SCROLL`, `SWIPE`, `BACK`, `WAIT_FOR`, and `BATCH` (`haltOnFail: true`) (`references/actions-and-assertions.md`).
+4. **Verify UI + Real OS Backend**: Check inline A11y assertions, re-read actual device state via `DeviceDiagnosticsEngine` (`references/device-backend-verification.md`), and log redacted defects under `diagnostics/`.
+5. **Fast Build & Smart Git-Diff Testing**: Run `scripts/smart_build_selector.py` (`--low-ram` on 8GB PCs for 1-2 Gradle workers), follow the layered test pyramid (`references/fast-build-and-test.md`), and compile verified flows into replayable playbooks (`references/playbook-engine.md`).
 
 ## Bundled Resources
 
-- `references/system-design-architecture.md`: Full Mermaid diagram, latency budget table, NDJSON wire protocol, bitmask encoding, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
+- `references/system-design-architecture.md`: Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
+- `references/device-backend-verification.md`: `DeviceDiagnosticsEngine`, `DeviceDataProvider<T>`, expected-vs-actual OS state verification, low-RAM Gradle preset, 5-layer bug detection matrix, `diagnostics/` report bundle, and multi-agent QA separation.
 - `references/fast-build-and-test.md`: Android/Gradle fast build flags, incremental `--fastdeploy` install, layered test pyramid, fail-fast/parallel commands across languages, and watch mode.
 - `references/architecture-and-setup.md`: Kotlin `AgentAccessibilityService`, XML config, manifest, ADB commands, and UI Automator harness.
 - `references/ui-tree-and-caching.md`: Compact JSON schema, Kotlin single-pass serializer, `screenSignature` hashing, and delta diffs.
 - `references/actions-and-assertions.md`: Command schemas, Kotlin action executor, inline accessibility assertions, and defect snapshot format.
-- `references/playbook-engine.md`: Compile-once/replay-many-times playbook JSON spec, selector fallback chain, and credit-savings breakdown.
+- `references/playbook-engine.md`: Playbook JSON spec, selector fallback chain, and credit-savings breakdown.
 - `scripts/playbook_runner.py`: Offline Python utility for `screenSignature` hashing, tree diffing, accessibility audits, and playbook validation.
 - `scripts/fast_bridge_client.py`: Persistent `TCP_NODELAY` NDJSON client with playbook-to-`BATCH` compilation and `p50`/`p95` latency telemetry.
+- `scripts/smart_build_selector.py`: Git-diff analyzer that selects minimal Android/Gradle build & test commands (with `--low-ram` 2-worker mode).

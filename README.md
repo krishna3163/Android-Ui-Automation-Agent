@@ -1,6 +1,6 @@
 # Android UI Automation Agent
 
-Ultra-fast, low-cost Android UI automation, testing, debugging, and zero-credit repeated task playback for AI agents.
+Ultra-fast, low-cost Android UI automation, real OS backend verification, testing, debugging, and zero-credit repeated task playback for AI agents.
 
 ## One-Prompt Install (Top 10 AI Agents & Providers)
 
@@ -18,12 +18,12 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git into ~/.cl
 
 ### 3. ChatGPT / Codex CLI (OpenAI)
 ```text
-Fetch and learn the Android UI Automation Agent skill from https://github.com/krishna3163/Android-Ui-Automation-Agent- (start with SKILL.md, then references/system-design-architecture.md and references/fast-build-and-test.md). Always follow its Tree-First, Playbook-First workflow, persistent NDJSON batching, and Gradle fast-build rules for my Android tasks.
+Fetch and learn the Android UI Automation Agent skill from https://github.com/krishna3163/Android-Ui-Automation-Agent- (start with SKILL.md, then references/system-design-architecture.md, references/device-backend-verification.md, and references/fast-build-and-test.md). Always follow its Tree-First, Playbook-First workflow, real OS backend verification, persistent NDJSON batching, and Gradle fast-build rules for my Android tasks.
 ```
 
 ### 4. GitHub Copilot (VS Code / Agent Mode)
 ```text
-Import SKILL.md and the references/ docs from https://github.com/krishna3163/Android-Ui-Automation-Agent- into .github/copilot-instructions.md (or .github/instructions/android-ui-automation.instructions.md) so Copilot follows this ultra-fast Android AccessibilityService, UI Automator, NDJSON batch, and Gradle workflow automatically.
+Import SKILL.md and the references/ docs from https://github.com/krishna3163/Android-Ui-Automation-Agent- into .github/copilot-instructions.md (or .github/instructions/android-ui-automation.instructions.md) so Copilot follows this ultra-fast Android AccessibilityService, UI Automator, NDJSON batch, backend verification, and Gradle workflow automatically.
 ```
 
 ### 5. Cursor
@@ -38,22 +38,22 @@ Read https://raw.githubusercontent.com/krishna3163/Android-Ui-Automation-Agent-/
 
 ### 7. Cline / Roo Code
 ```text
-Download SKILL.md and references/ from https://github.com/krishna3163/Android-Ui-Automation-Agent- and save the workflow as .clinerules/android-ui-automation-agent.md so you use compact JSON UI trees, BATCH pipelining, and zero-credit playbooks instead of screenshots.
+Download SKILL.md and references/ from https://github.com/krishna3163/Android-Ui-Automation-Agent- and save the workflow as .clinerules/android-ui-automation-agent.md so you use compact JSON UI trees, BATCH pipelining, real OS backend verification, and zero-credit playbooks instead of screenshots.
 ```
 
 ### 8. Perplexity (Spaces / Assistant)
 ```text
-Use https://github.com/krishna3163/Android-Ui-Automation-Agent- (specifically SKILL.md, references/system-design-architecture.md, and references/fast-build-and-test.md) as your authoritative technical guide for all my Android UI automation, AccessibilityService, UI Automator, and Gradle optimization questions.
+Use https://github.com/krishna3163/Android-Ui-Automation-Agent- (specifically SKILL.md, references/system-design-architecture.md, references/device-backend-verification.md, and references/fast-build-and-test.md) as your authoritative technical guide for all my Android UI automation, AccessibilityService, UI Automator, and Gradle optimization questions.
 ```
 
 ### 9. Grok (xAI)
 ```text
-Load and follow the Android UI Automation Agent workflow from https://raw.githubusercontent.com/krishna3163/Android-Ui-Automation-Agent-/main/SKILL.md. Prioritize Tier 0 cached playbook replay (0 credits), compact JSON diffs over screenshots, persistent TCP NDJSON batching, and fast incremental Gradle builds.
+Load and follow the Android UI Automation Agent workflow from https://raw.githubusercontent.com/krishna3163/Android-Ui-Automation-Agent-/main/SKILL.md. Prioritize Tier 0 cached playbook replay (0 credits), compact JSON diffs over screenshots, real OS backend verification, persistent TCP NDJSON batching, and fast incremental Gradle builds.
 ```
 
 ### 10. DeepSeek / OpenCode / Local Agents (Aider, Continue, etc.)
 ```text
-Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read SKILL.md plus references/*.md into your system/project context. Execute offline helpers via scripts/playbook_runner.py and scripts/fast_bridge_client.py for zero-credit Android UI automation.
+Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read SKILL.md plus references/*.md into your system/project context. Execute offline helpers via scripts/playbook_runner.py, scripts/fast_bridge_client.py, and scripts/smart_build_selector.py for zero-credit Android UI automation.
 ```
 
 ---
@@ -73,8 +73,9 @@ Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal
 
 ## Repository Contents
 
-- `SKILL.md` - Main agent skill instructions, escalation ladder, high-speed system-design rules, and fast iteration loop.
+- `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, and fast iteration loop.
 - `references/system-design-architecture.md` - Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
+- `references/device-backend-verification.md` - `DeviceDiagnosticsEngine`, `DeviceDataProvider<T>`, expected-vs-actual OS state verification, low-RAM Gradle preset, 5-layer bug detection matrix, `diagnostics/` report bundle, and multi-agent QA separation.
 - `references/fast-build-and-test.md` - Android/Gradle fast build flags, incremental `--fastdeploy` install, layered test pyramid, fail-fast/parallel commands across languages, and watch mode.
 - `references/architecture-and-setup.md` - Kotlin `AgentAccessibilityService`, manifest/XML config, ADB setup, and UI Automator harness.
 - `references/ui-tree-and-caching.md` - Compact JSON schema, pruning rules, Kotlin tree serializer, `screenSignature` hashing, and delta diffs.
@@ -82,6 +83,7 @@ Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal
 - `references/playbook-engine.md` - Compile-once/replay-many-times playbook JSON spec, selector fallback chain, and self-healing loop.
 - `scripts/playbook_runner.py` - Standalone Python utility for hashing trees, computing diffs, running offline accessibility audits, and validating playbooks.
 - `scripts/fast_bridge_client.py` - Persistent `TCP_NODELAY` NDJSON client with playbook-to-`BATCH` compilation and `p50`/`p95` latency telemetry.
+- `scripts/smart_build_selector.py` - Git-diff analyzer that selects minimal Android/Gradle build & test commands (with `--low-ram` 2-worker mode).
 
 ## Quick Start
 
@@ -94,6 +96,9 @@ python3 scripts/playbook_runner.py validate playbook.json
 
 # Compile a playbook into a single pipelined BATCH frame
 python3 scripts/fast_bridge_client.py compile playbook.json query=headphones
+
+# Pick minimal build & test commands from Git diff (8GB RAM safe mode)
+python3 scripts/smart_build_selector.py --module :manager --low-ram
 ```
 
 ## License
