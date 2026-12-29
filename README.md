@@ -18,7 +18,7 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git into ~/.cl
 
 ### 3. ChatGPT / Codex CLI (OpenAI)
 ```text
-Fetch and learn the Android UI Automation Agent skill from https://github.com/krishna3163/Android-Ui-Automation-Agent- (start with SKILL.md, then references/system-design-architecture.md, references/device-backend-verification.md, and references/fast-build-and-test.md). Always follow its Tree-First, Playbook-First workflow, real OS backend verification, persistent NDJSON batching, and Gradle fast-build rules for my Android tasks.
+Fetch and learn the Android UI Automation Agent skill from https://github.com/krishna3163/Android-Ui-Automation-Agent- (start with SKILL.md, then references/system-design-architecture.md, references/device-backend-verification.md, references/engineering-toolchain-2026.md, and references/fast-build-and-test.md). Always follow its Tree-First, Playbook-First workflow, real OS backend verification, persistent NDJSON batching, and Gradle fast-build rules for my Android tasks.
 ```
 
 ### 4. GitHub Copilot (VS Code / Agent Mode)
@@ -43,7 +43,7 @@ Download SKILL.md and references/ from https://github.com/krishna3163/Android-Ui
 
 ### 8. Perplexity (Spaces / Assistant)
 ```text
-Use https://github.com/krishna3163/Android-Ui-Automation-Agent- (specifically SKILL.md, references/system-design-architecture.md, references/device-backend-verification.md, and references/fast-build-and-test.md) as your authoritative technical guide for all my Android UI automation, AccessibilityService, UI Automator, and Gradle optimization questions.
+Use https://github.com/krishna3163/Android-Ui-Automation-Agent- (specifically SKILL.md, references/system-design-architecture.md, references/device-backend-verification.md, and references/engineering-toolchain-2026.md) as your authoritative technical guide for all my Android UI automation, AccessibilityService, UI Automator, and Gradle optimization questions.
 ```
 
 ### 9. Grok (xAI)
@@ -60,8 +60,6 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read S
 
 ## System-Design Performance Upgrade
 
-Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal, verbose JSON keys, and one-step-per-round-trip IPC:
-
 | Stage (Per Step) | Baseline (ADB + Screenshot + LLM) | System-Design Optimized (Tier 0 Replay) | Speedup |
 | --- | --- | --- | --- |
 | IPC / Transport | 150-300 ms | 2-8 ms (persistent TCP NDJSON) | ~30x |
@@ -74,6 +72,7 @@ Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal
 ## Repository Contents
 
 - `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, and fast iteration loop.
+- `references/engineering-toolchain-2026.md` - Curated Top 12 stack, deduplication rules, Local (8GB RAM) vs GitHub Actions split, and deferred tools.
 - `references/system-design-architecture.md` - Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
 - `references/device-backend-verification.md` - `DeviceDiagnosticsEngine`, `DeviceDataProvider<T>`, expected-vs-actual OS state verification, low-RAM Gradle preset, 5-layer bug detection matrix, `diagnostics/` report bundle, and multi-agent QA separation.
 - `references/fast-build-and-test.md` - Android/Gradle fast build flags, incremental `--fastdeploy` install, layered test pyramid, fail-fast/parallel commands across languages, and watch mode.
@@ -81,7 +80,8 @@ Eliminates per-command `adb shell` spawns, polling loops, full-tree re-traversal
 - `references/ui-tree-and-caching.md` - Compact JSON schema, pruning rules, Kotlin tree serializer, `screenSignature` hashing, and delta diffs.
 - `references/actions-and-assertions.md` - Action command schema, Kotlin executor, accessibility assertions, and defect snapshot format.
 - `references/playbook-engine.md` - Compile-once/replay-many-times playbook JSON spec, selector fallback chain, and self-healing loop.
-- `scripts/playbook_runner.py` - Standalone Python utility for hashing trees, computing diffs, running offline accessibility audits, and validating playbooks.
+- `templates/android-ci.yml` - Reusable GitHub Actions workflow template for Android apps (Gitleaks, Semgrep, Lint, unit tests, debug APK, diagnostics artifacts).
+- `scripts/playbook_runner.py` - Offline utility for hashing trees, computing diffs, running accessibility audits, and validating playbooks.
 - `scripts/fast_bridge_client.py` - Persistent `TCP_NODELAY` NDJSON client with playbook-to-`BATCH` compilation and `p50`/`p95` latency telemetry.
 - `scripts/smart_build_selector.py` - Git-diff analyzer that selects minimal Android/Gradle build & test commands (with `--low-ram` 2-worker mode).
 

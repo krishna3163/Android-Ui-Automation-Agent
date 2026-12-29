@@ -1,0 +1,88 @@
+# Reusable Android CI Workflow Template
+# Copy this file to your Android app repository at: .github/workflows/android-ci.yml
+# Adjust MODULE (default: :manager) and APK_PATH to match your project layout.
+
+name: Android CI (Fast Build, Tests & Security)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  MODULE: ":manager"
+  APK_PATH: "manager/build/outputs/apk/debug/manager-debug.apk"
+
+permissions:
+  contents: read
+
+jobs:
+  secret-and-security-scan:
+    name: Security Scan (Gitleaks + Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Semgrep security audit
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/kotlin p/android p/secrets
+
+  build-lint-test:
+    name: Build, Lint & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run Android Lint
+        run: ./gradlew ${{ env.MODULE }}:lintDebug --configure-on-demand
+
+      - name: Run Unit Tests (fail-fast)
+        run: ./gradlew ${{ env.MODULE }}:testDebugUnitTest --fail-fast --configure-on-demand
+
+      - name: Build Debug APK
+        run: ./gradlew ${{ env.MODULE }}:assembleDebug --configure-on-demand
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: ${{ env.APK_PATH }}
+          retention-days: 14
+
+      - name: Upload diagnostics & test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagnostics-reports
+          path: |
+            diagnostics/
+            **/build/reports/lint-results-*.html
+            **/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
