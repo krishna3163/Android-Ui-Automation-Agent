@@ -24,9 +24,11 @@ An engineering and execution workflow for ultra-fast, low-cost Android UI automa
 4. **Verify UI + Real OS Backend**: Check inline A11y assertions, re-read actual device state via `DeviceDiagnosticsEngine` (`references/device-backend-verification.md`), and log redacted defects under `diagnostics/`.
 5. **Fast Build, Smart Git-Diff Testing & Cloud CI**: Run `scripts/smart_build_selector.py` (`--low-ram` on 8GB PCs for 1-2 Gradle workers), follow the layered test pyramid (`references/fast-build-and-test.md`), offload heavy builds/scans to GitHub Actions (`templates/android-ci.yml`, `references/engineering-toolchain-2026.md`), and compile verified flows into replayable playbooks (`references/playbook-engine.md`).
 
-## Companion Official Skills (`android/skills`)
+## Companion Skills
 
-Pair this runtime automation engine with Google's official skills from [android/skills](https://github.com/android/skills):
+### Google Official (`android/skills`)
+
+Pair this runtime automation engine with [android/skills](https://github.com/android/skills):
 
 - `performance/anr-audit-and-fix` - ANR detection, root-cause analysis, and fixes.
 - `performance/r8-analyzer` - Release APK shrinking and R8 optimization.
@@ -37,6 +39,19 @@ Pair this runtime automation engine with Google's official skills from [android/
 - `build-system/agp` - Android Gradle Plugin configuration and upgrades.
 - `devtools/android-cli` - Lightweight CLI-first Android workflows (ideal for low-RAM PCs).
 - `profilers/android-profiler` - CPU, memory, and system profiling workflows.
+
+### Compose, Kotlin & Multi-Agent Craft (`chrisbanes/skills`)
+
+Pair with [chrisbanes/skills](https://github.com/chrisbanes/skills):
+
+- `skills/compose-performance` - Compose recomposition and runtime efficiency.
+- `skills/compose-ui-testing-patterns` - Maintainable Compose UI test patterns.
+- `skills/compose-state-and-effects` - Safe Compose state management and side effects.
+- `skills/kotlin-concurrency-and-flow` - Structured Coroutines and Flow patterns for providers/engines.
+- `skills/gradle-run` - Reliable, efficient Gradle execution.
+- `skills/android-benchmark-comparison` - Before/after Android benchmark analysis.
+- `skills/implement-with-subagents` - Clean parallel subagent implementation workflows.
+- `skills/simplify-changes` - Keeping diffs minimal, readable, and focused.
 
 ## Bundled Resources
 

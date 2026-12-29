@@ -58,9 +58,9 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read S
 
 ---
 
-## Companion Official Skills (`android/skills`)
+## Companion Skills
 
-Pair this runtime automation and backend-verification engine with Google's official skills from [android/skills](https://github.com/android/skills):
+### Google Official ([`android/skills`](https://github.com/android/skills))
 
 | Skill Path | Focus |
 | --- | --- |
@@ -73,6 +73,19 @@ Pair this runtime automation and backend-verification engine with Google's offic
 | `build-system/agp` | Android Gradle Plugin configuration and upgrades |
 | `devtools/android-cli` | Lightweight CLI-first Android workflows (great for 8GB RAM PCs) |
 | `profilers/android-profiler` | CPU, memory, and system profiling workflows |
+
+### Compose, Kotlin & Multi-Agent Craft ([`chrisbanes/skills`](https://github.com/chrisbanes/skills))
+
+| Skill Path | Focus |
+| --- | --- |
+| `skills/compose-performance` | Compose recomposition and runtime efficiency |
+| `skills/compose-ui-testing-patterns` | Maintainable Compose UI test patterns |
+| `skills/compose-state-and-effects` | Safe Compose state management and side effects |
+| `skills/kotlin-concurrency-and-flow` | Structured Coroutines and Flow patterns for providers/engines |
+| `skills/gradle-run` | Reliable, efficient Gradle execution |
+| `skills/android-benchmark-comparison` | Before/after Android benchmark analysis |
+| `skills/implement-with-subagents` | Clean parallel subagent implementation workflows |
+| `skills/simplify-changes` | Keeping diffs minimal, readable, and focused |
 
 ---
 
@@ -89,7 +102,7 @@ Pair this runtime automation and backend-verification engine with Google's offic
 
 ## Repository Contents
 
-- `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, companion official skills, and fast iteration loop.
+- `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, companion skills, and fast iteration loop.
 - `references/engineering-toolchain-2026.md` - Curated Top 12 stack, deduplication rules, Local (8GB RAM) vs GitHub Actions split, and deferred tools.
 - `references/system-design-architecture.md` - Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
 - `references/device-backend-verification.md` - `DeviceDiagnosticsEngine`, `DeviceDataProvider<T>`, expected-vs-actual OS state verification, low-RAM Gradle preset, 5-layer bug detection matrix, `diagnostics/` report bundle, and multi-agent QA separation.
