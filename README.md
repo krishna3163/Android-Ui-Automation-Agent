@@ -58,6 +58,24 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read S
 
 ---
 
+## Companion Official Skills (`android/skills`)
+
+Pair this runtime automation and backend-verification engine with Google's official skills from [android/skills](https://github.com/android/skills):
+
+| Skill Path | Focus |
+| --- | --- |
+| `performance/anr-audit-and-fix` | ANR detection, root-cause analysis, and fixes |
+| `performance/r8-analyzer` | Release APK shrinking and R8 optimization |
+| `security/android-permissions-security` | Permission model and least-privilege checks |
+| `security/android-intent-security` | Safe Intent handling and exported component audits |
+| `jetpack-compose/jetpack-compose-performance` | Recomposition, jank, and Compose runtime performance |
+| `testing/testing-setup` | Standard Android unit and instrumentation testing setup |
+| `build-system/agp` | Android Gradle Plugin configuration and upgrades |
+| `devtools/android-cli` | Lightweight CLI-first Android workflows (great for 8GB RAM PCs) |
+| `profilers/android-profiler` | CPU, memory, and system profiling workflows |
+
+---
+
 ## System-Design Performance Upgrade
 
 | Stage (Per Step) | Baseline (ADB + Screenshot + LLM) | System-Design Optimized (Tier 0 Replay) | Speedup |
@@ -71,7 +89,7 @@ Clone https://github.com/krishna3163/Android-Ui-Automation-Agent-.git and read S
 
 ## Repository Contents
 
-- `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, and fast iteration loop.
+- `SKILL.md` - Main agent skill instructions, escalation ladder, Golden Rule for backend verification, system-design rules, companion official skills, and fast iteration loop.
 - `references/engineering-toolchain-2026.md` - Curated Top 12 stack, deduplication rules, Local (8GB RAM) vs GitHub Actions split, and deferred tools.
 - `references/system-design-architecture.md` - Mermaid architecture diagram, latency budget, NDJSON wire protocol, bitmask flags, event-driven idle gate, batch pipelining, and L1/L2 cache + circuit breaker.
 - `references/device-backend-verification.md` - `DeviceDiagnosticsEngine`, `DeviceDataProvider<T>`, expected-vs-actual OS state verification, low-RAM Gradle preset, 5-layer bug detection matrix, `diagnostics/` report bundle, and multi-agent QA separation.

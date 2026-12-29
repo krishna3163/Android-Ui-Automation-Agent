@@ -24,6 +24,20 @@ An engineering and execution workflow for ultra-fast, low-cost Android UI automa
 4. **Verify UI + Real OS Backend**: Check inline A11y assertions, re-read actual device state via `DeviceDiagnosticsEngine` (`references/device-backend-verification.md`), and log redacted defects under `diagnostics/`.
 5. **Fast Build, Smart Git-Diff Testing & Cloud CI**: Run `scripts/smart_build_selector.py` (`--low-ram` on 8GB PCs for 1-2 Gradle workers), follow the layered test pyramid (`references/fast-build-and-test.md`), offload heavy builds/scans to GitHub Actions (`templates/android-ci.yml`, `references/engineering-toolchain-2026.md`), and compile verified flows into replayable playbooks (`references/playbook-engine.md`).
 
+## Companion Official Skills (`android/skills`)
+
+Pair this runtime automation engine with Google's official skills from [android/skills](https://github.com/android/skills):
+
+- `performance/anr-audit-and-fix` - ANR detection, root-cause analysis, and fixes.
+- `performance/r8-analyzer` - Release APK shrinking and R8 optimization.
+- `security/android-permissions-security` - Permission model and least-privilege checks.
+- `security/android-intent-security` - Safe Intent handling and exported component audits.
+- `jetpack-compose/jetpack-compose-performance` - Recomposition, jank, and Compose runtime performance.
+- `testing/testing-setup` - Standard Android unit/instrumentation testing setup.
+- `build-system/agp` - Android Gradle Plugin configuration and upgrades.
+- `devtools/android-cli` - Lightweight CLI-first Android workflows (ideal for low-RAM PCs).
+- `profilers/android-profiler` - CPU, memory, and system profiling workflows.
+
 ## Bundled Resources
 
 - `references/engineering-toolchain-2026.md`: Curated Top 12 stack, deduplication rules, Local (8GB RAM) vs GitHub Actions split, and multi-agent QA separation.
